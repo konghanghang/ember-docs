@@ -76,6 +76,7 @@ Telegram 发命令没反应，或 API 推送的事件没到 Telegram。
 - `webhook` 模式下 `WEBHOOK_URL` 是不是真的公网可达 HTTPS
 - `TELEGRAM_WEBHOOK_SECRET` 与 Telegram 侧设置是否一致
 - `INTERNAL_API_SECRET` 在 API 与 Bot 两侧是否完全一致（不一致时所有 Bot 调 API、API 推 Bot 全部 401）
+- `polling` 模式下若日志出现 `Polling 模式已有其他 Bot 实例持锁`：先确认旧实例已退出并检查其关停日志有无 `endpoint=release_polling_lock` 错误；旧实例已退出时等待最多 90 秒让租约自然过期后容器会自动重试恢复，升级流程见 [升级与迁移](./upgrade.md#polling-bot-分步升级)
 
 辅助：
 

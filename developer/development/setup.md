@@ -35,7 +35,7 @@ make setup   # 安装 Go / Web / Bot 依赖
 
 - Go：`go mod download`
 - Web：`npm ci`
-- Bot：`pip install -r requirements.txt`
+- Bot：要求先创建 `services/bot/.venv`（`cd services/bot && python3.11 -m venv .venv`），随后使用虚拟环境安装 `requirements-dev.txt`
 
 也可以自己跑 `make help` 看所有 target。
 
@@ -131,8 +131,9 @@ TELEGRAM_UPDATE_MODE=polling
 | `make setup` | 安装三服务依赖 |
 | `make dev-api` / `make dev-gateway` / `make dev-web` / `make dev-bot` | 分服务启动 |
 | `make build-api` / `make build-web` | 构建产物 |
-| `make test-api` / `make test-web` / `make test-bot` / `make test` | 跑测试 |
-| `make docker-up` / `make docker-down` / `make docker-logs` | Compose 管理 |
+| `make test-api` / `make test-web` / `make test-bot` / `make test` | 跑单元测试与契约测试 |
+| `make test-gateway-capture` / `make test-gateway-race` / `make test-gateway-contract` / `make test-report` | 跑 Gateway 专项测试与统一报告 |
+| `make docker-up` / `make docker-up-gateway` / `make docker-down` / `make docker-logs` / `make docker-logs-gateway` | Compose 管理 |
 | `make db-backup` / `make db-restore FILE=xxx.sql` | 数据库备份恢复 |
 | `make fmt-api` | Go 代码格式化 |
 | `make clean` / `make clean-deps` / `make clean-docker` | 清理 |

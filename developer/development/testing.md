@@ -23,6 +23,10 @@ go build ./...
 
 ```bash
 make test-api
+# 涉及 Playback Gateway 或抓包工具时：
+make test-gateway-race
+make test-gateway-capture
+make test-gateway-contract
 ```
 
 ## Web 改动

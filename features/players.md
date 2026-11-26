@@ -28,12 +28,9 @@
 
 ## 不知道选哪个？直接按设备看
 
-- 安卓：先看 `Yamby`
-- iPhone / iPad / Apple TV / Mac：先看 `Infuse`，其次 `SenPlayer`
-- 鸿蒙：先看 `HosPlayer`
+- 安卓：先看 `Yamby`，其次 `VidHub`
+- iPhone / iPad / Apple TV / Mac：先看 `Infuse`，其次 `SenPlayer`，备选 `VidHub`、`Filebar`
 - Windows：先看 `Hills Lite`
-- 已经长期使用 Kodi：直接看 `Kodi / Emby for Kodi`
-- 想尝试社区方案：看最后一节
 
 ## 安卓
 
@@ -270,10 +267,7 @@
 
 ### Windows 先用哪个？
 
-默认先试：
-
-1. `Hills Lite`
-2. `小幻影视`
+默认先试 `Hills Lite`。
 
 ## 相关文档
 

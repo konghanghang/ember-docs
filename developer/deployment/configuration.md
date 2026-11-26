@@ -50,21 +50,23 @@ Ember 的配置分三类。这一页只讲分类、必填项与重要边界，�
 | `EMBY_WEBHOOK_TOKEN` | 启用 Emby Webhook 入库回写时必填 |
 | `STRIPE_WEBHOOK_SECRET` | 启用 Stripe Webhook 时必填，**只能走环境变量**，不进入设置中心 |
 | `TURNSTILE_SECRET_KEY` | 启用 Turnstile 登录人机校验时必填，**只能走环境变量** |
-| `CRON_ENABLED` | 是否启用 API 内置 cron，默认 `true` |
-| `RANKING_CRON_ENABLED` | 是否启用排行榜 cron，默认 `false` |
+| `LOG_LEVEL` | 仅控制 Python Bot 日志级别（`info` / `debug`）；API 与 Gateway 日志级别改由设置中心实时控制 |
 | `REDIS_URL` | 启用 Playback Gateway 时使用；默认指向 Compose 内置 Redis |
 | `PLAYBACK_GATEWAY_PORT` | Gateway 宿主机回环映射端口，默认 `8081` |
+| `P115_DATA_PLANE_RPS` / `P115_DATA_PLANE_BURST` / `P115_DATA_PLANE_MAX_WAIT` | 可选，115 Cookie/Web 数据面限流参数（默认 `2` / `4` / `2s`），Compose 会同时注入 API 与 Gateway |
+| `P115_RATE_LIMIT_COOLDOWN` / `P115_RISK_CONTROL_COOLDOWN` | 可选，115 限流与风控冷却时长（默认 `15s` / `30s`），Compose 会同时注入 API 与 Gateway |
 
 ## 设置中心托管的配置
 
-下面这些项已经从 env 迁到了设置中心数据库，**不要再写进 `.env`**。首次启动后进 `/console/settings` 补齐：
+下面这些项已经从 env 迁到了设置中心数据库，**不要再写进 `.env`**（部分历史 Cron 变量留在 `.env.example` 中仅作旧环境显式导入，不作运行期兜底）。首次启动后进 `/console/settings` 补齐：
 
 - 媒体集成：`EMBY_URL`、`EMBY_API_KEY`、`TMDB_API_KEY`、`MOVIEPILOT_URL`、`MOVIEPILOT_API_KEY`
 - 邮件：`SMTP_HOST` / `SMTP_PORT` / `SMTP_USERNAME` / `SMTP_PASSWORD` / `SMTP_FROM` 与验证码限流参数
 - 通知：`BOT_NOTIFY_URL`、`TELEGRAM_ADMIN_CHAT_ID`、`TELEGRAM_GROUP_CHAT_ID`
 - 支付：`STRIPE_SECRET_KEY`、`STRIPE_SUCCESS_URL`、`STRIPE_CANCEL_URL`
-- 调度：`CRON_SCHEDULE`、`CRON_TIMEZONE`、`RANKING_DAILY_SCHEDULE`、`RANKING_WEEKLY_SCHEDULE`、`TV_CALENDAR_*`
-- 业务：`registration_mode`、`default_trial_days`、`email_verification`、`registration_allowed_email_domains`、`turnstile_login_enabled` 等
+- 调度：`CRON_ENABLED`、`CRON_SCHEDULE`、`CRON_TIMEZONE`、`WATCH_RETENTION_SCHEDULE`、`RANKING_CRON_ENABLED`、`RANKING_DAILY_SCHEDULE`、`RANKING_WEEKLY_SCHEDULE`、`TV_CALENDAR_*`
+- Playback / 115：`P115_TRANSFER_TRIGGER_MODE`（首次转存触发模式：`strict` 严格模式 / `compatible` 兼容模式，仅设置中心管理）
+- 业务与观测：`registration_mode`、`default_trial_days`、`email_verification`、`registration_allowed_email_domains`、`turnstile_login_enabled`、API / Gateway 实时日志级别、全局 Admin API Key 等
 
 新空库部署后这些都是空，对应能力会处于「未配置」态（接口返回业务标志位，不会把它当成上游错误）。补齐后即时生效。
 
@@ -74,7 +76,7 @@ Ember 的配置分三类。这一页只讲分类、必填项与重要边界，�
 |------|-----------|
 | `.env` 里的环境变量 | 是（`docker compose up -d` 重建容器） |
 | 设置中心 → 大多数业务配置 | 否（即时生效） |
-| 设置中心 → 调度配置（`CRON_*`、`RANKING_*`、`TV_CALENDAR_*`） | 是（重启 API） |
+| 设置中心 → 调度配置（`CRON_*`、`WATCH_RETENTION_SCHEDULE`、`RANKING_*`、`TV_CALENDAR_*`） | 是（重启 API） |
 
 ## 关键密钥不要混用
 

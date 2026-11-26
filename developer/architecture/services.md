@@ -14,7 +14,7 @@ Ember 由三个服务组成。这一页只讲它们各自的职责、入口和�
 
 - 公开：登录、注册、忘记密码、Stripe Webhook、Emby Webhook、TMDB 搜索
 - 用户认证：个人信息、权益、兑换、媒体统计、最近入库、排行、支付、Telegram 绑定码、媒体库偏好、115 个人账号、追剧日历
-- 管理员：用户、兑换码、配置中心、订阅、会话、播放历史、媒体质量、缺集、设备、方案、分组、支付、cron、Emby 账号自助绑定、115 账号
+- 管理员：用户、权益、兑换码、配置中心（含全局 Admin API Key）、订阅、会话、播放历史、媒体质量、缺集、设备、方案、分组（含观看保号规则）、支付、cron、Emby 账号自助绑定、115 账号
 - 内部（仅供 Bot 调用，需 `X-Internal-Secret`）：Bot 绑定 / 查询 / 兑换 / 重置密码 / 订阅 / 媒体库偏好，订阅审批
 
 **最小验证**：
@@ -64,10 +64,10 @@ npm run build
 
 **核心入口**：
 
-- 通知入口（要求 `X-Internal-Secret`）：`POST /notify/{subscription,registration,payment,ranking}`
+- 通知入口（要求 `X-Internal-Secret`）：`POST /notify/{subscription,subscription-auto-approved,subscription-admin-sync,subscription-result,registration,payment,ranking}`
 - Telegram 入口：`POST /telegram/webhook`
 - 用户命令：`/bind`、`/info`、`/count`、`/libraries`、`/redeem`、`/resetpw`、`/search`
-- 管理员命令：`/refresh_menu`
+- 管理员命令：`/refresh_menu`、`/refresh_menu_chat`
 
 **更新模式**：
 
@@ -108,7 +108,7 @@ python -m pytest tests
 - **Web → API**：浏览器同源 `/api/v1/*`，由 nginx 反代到 API 容器。鉴权走 JWT。
 - **API → Bot**：API 通过 `BOT_NOTIFY_URL` 火忘式 POST 到 Bot 的 `/notify/*`。鉴权走 `X-Internal-Secret`。
 - **Bot → API**：Bot 处理 Telegram 命令时调用 `POST /api/v1/internal/*`。鉴权走 `X-Internal-Secret`。
-- **API / Gateway → PostgreSQL**：API 与 Gateway 直接连 PostgreSQL；Web 不连 DB；Bot 不连 DB（Bot 当前对运行期设置走 API Internal 读，仅 polling 租约锁直连 DB）。
+- **API / Gateway → PostgreSQL**：API 与 Gateway 直接连 PostgreSQL；Web 与 Bot 均不直连 DB（Bot 的运行期设置读取与 polling 租约锁均走 API Internal 接口）。
 - **API / Gateway → Redis**：Gateway 用 Redis 保存播放租约和转存配额；不启用 Gateway 时可以不跑 Redis。
 - **API → Emby / TMDB / MoviePilot / Stripe**：API 直连。Bot 不直连这些第三方。
 - **播放器 → Gateway 或 Emby**：启用 Gateway 时，客户端把服务器地址指到 Gateway；Gateway 再访问原始 Emby。

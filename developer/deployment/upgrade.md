@@ -24,7 +24,35 @@ docker compose pull
 docker compose --profile gateway up -d
 ```
 
-不需要任何手工 SQL。`ember-api` 启动期会自动应用未应用的迁移。先确认 API 的 `[Migrate]` 完成，再把入口切回去。
+不需要任何手工 SQL。`ember-api` 与 `ember-gateway` 启动期都会自动应用未应用的迁移。涉及数据库 schema 变更的大版本升级，应先备份数据库并停止旧的 `ember-api` 和 `ember-gateway`，再启动新版本；确认 API 的 `[Migrate]` 完成且健康后，再恢复外部入口。
+
+## Polling Bot 分步升级
+
+如果 Bot 使用 `TELEGRAM_UPDATE_MODE=polling`，旧 Bot 在正常关停时需要通过 Internal API 释放 polling 租约。如果先停了旧 API，释放请求会失败，新 Bot 启动时会因租约仍有效而退出。建议按以下顺序升级（未启用 Gateway 时去掉 `--profile gateway` 和 `ember-gateway`）：
+
+1. 先拉取目标镜像，缩短停机时间：
+
+   ```bash
+   docker compose --profile bot --profile gateway pull ember-api ember-gateway ember-web ember-bot
+   ```
+
+2. 保持旧 API 健康，先单独停止旧 Bot，让其正常释放租约：
+
+   ```bash
+   docker compose --profile bot stop ember-bot
+   ```
+
+3. 升级 API、Gateway 和 Web（若目标版本发布说明要求先停旧 API/Gateway，先停再起），等待健康检查通过：
+
+   ```bash
+   docker compose --profile gateway up -d --no-deps --pull never --wait --wait-timeout 120 ember-api ember-gateway ember-web
+   ```
+
+4. 再启动新 Bot（若旧 Bot 被强杀或释放失败，需从旧实例退出起等待最多 90 秒让租约自然过期）：
+
+   ```bash
+   docker compose --profile bot up -d --no-deps --pull never --wait --wait-timeout 120 ember-bot
+   ```
 
 ## 数据库迁移如何工作
 
@@ -83,7 +111,7 @@ Ember 的迁移是 forward-only：
 
 如果旧版 API 拒绝在新 schema 上启动（比如校验失败），唯一可行的方案是从备份恢复数据库。备份方法见主仓 [部署排障](https://github.com/konghanghang/ember/blob/master/docs/runbooks/deployment-troubleshooting.md) 的「备份与恢复」章节。
 
-生产部署前请先做一次完整的数据库备份。大版本可能还有额外步骤，例如 `v2.2.0` 的分组权益迁移；先读主仓对应 [Release Notes](https://github.com/konghanghang/ember/releases)，再执行 `pull`。
+生产部署前请先做一次完整的数据库备份。大版本可能还有额外步骤，例如 `v2.2.0` 的分组权益迁移、`v2.3.0` 的永久兑换码与观看保号、`v2.4.0` 的保号起点与 115 转存模式；先读主仓对应 [Release Notes](https://github.com/konghanghang/ember/releases)，再执行 `pull`。
 
 ## 升级前自检
 
